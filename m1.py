@@ -13,10 +13,16 @@ def check_overlap(
     sqrt3,
     corner_x,
     corner_y,
+    stage_error=0.0,  
 ):
+    # Expand the rectangle by stage_error 
+    x = x - stage_error
+    y = y - stage_error
+    width = width + (2 * stage_error)
+    height = height + (2 * stage_error)
     right = x + width
     top = y + height
-    #outer bound check
+    # Outer bound check
     if (
         hex_x + radius < x
         or hex_x - radius > right
@@ -24,10 +30,10 @@ def check_overlap(
         or hex_y - half_height > top
     ):
         return False
-    # Hexagon center inside rectangle
+    # Hexagon center inside expanded rectangle
     if x <= hex_x <= right and y <= hex_y <= top:
         return True
-    # Rectangle corners and edge midpoints inside hexagon
+    # Expanded rectangle corners and edge midpoints inside hexagon
     points = (
         (x, y),
         (right, y),
@@ -44,10 +50,10 @@ def check_overlap(
         dy = abs(py - hex_y)
         if dx <= radius and dy <= half_height and (sqrt3 * dx + dy) <= limit:
             return True
-    # Hexagon corners inside rectangle
+    # Hexagon corners inside expanded rectangle
     for i in range(6):
         vx = hex_x + corner_x[i]
-        vy = hex_y + corner_y[i] 
+        vy = hex_y + corner_y[i]
         if x <= vx <= right and y <= vy <= top:
             return True
     return False
@@ -124,6 +130,7 @@ def solve_bfs(problem, steps=12):
                         sqrt3,
                         corner_x,
                         corner_y,
+                        stage_error=0.0,
                     ):
                         used_cells.add((col, row))
                         for next_col, next_row in get_neighbors(col, row):
@@ -148,7 +155,7 @@ def save_output(results, filename):
             f.write(f"[{line}]{comma}\n")
         f.write("]\n")
 def main():
-    with open("/home/cslinux/Desktop/Milestone1_input (1).json", "r") as f:
+    with open("/home/cslinux/Desktop/Milestone2_input.json", "r") as f:
         data = json.load(f)
     problems = data if isinstance(data, list) else [data]
     results = [solve_bfs(p, steps=12) for p in problems]
